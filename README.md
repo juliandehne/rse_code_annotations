@@ -18,9 +18,24 @@ def classify(client, text):
     ...
 ```
 
-A decorator only records the concern on the function and returns it unchanged. It works
+A concern decorator only records the concern on the function and returns it unchanged. It works
 bare (`@x`) and with metadata (`@x(...)`). The scan parses the code with `ast` and never
 imports or runs it.
+
+Runtime annotations are different: they measure a function each time it runs. `@timing`
+prints the elapsed time to stdout. The scan and the review ignore them.
+
+```python
+from rse_annotations import timing
+
+@timing
+def fit_model(data):
+    ...
+
+# each call prints, for example:  [timing] fit_model: 2.314 s
+```
+
+To try it: `python -m examples.timing_demo`.
 
 ## Install
 
@@ -51,6 +66,8 @@ rse_annotations/
   decorators/registry.py   load(): finds the concern folders, creates one instance each
   decorators/<concern>/    one folder per concern; <ClassName>.py: vocabulary, Concern subclass
                            (assertion + detect()); the registry instantiates it
+  runtime/_base.py         RuntimeAnnotation: wraps a function and prints a measurement
+  runtime/<annotation>/    one folder per runtime annotation (timing)
   project.py               Project: the code under audit, its concerns and its verdict file
   analysis/                scan + text/JSON report
   inspection/              interactive y/n/s review, writes inspection.yaml
