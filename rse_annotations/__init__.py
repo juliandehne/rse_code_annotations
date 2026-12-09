@@ -12,12 +12,14 @@ creates that one instance via the registry.
 """
 from .decorators import Concern, FunctionView, load, load_one, names
 from .project import Project
+from .runtime import RuntimeAnnotation
+from .runtime import registry as _runtime
 
-__all__ = ["Concern", "FunctionView", "Project", "load", "load_one", "names"]
-
+__all__ = ["Concern", "FunctionView", "Project", "RuntimeAnnotation", "load", "load_one", "names"]
 
 def __getattr__(name: str) -> Concern:
-    """``from rse_annotations import <concern>`` (PEP 562): load just that concern."""
     if name in names():
         return load_one(name)
+    if name in _runtime.names():
+        return _runtime.load_one(name)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
